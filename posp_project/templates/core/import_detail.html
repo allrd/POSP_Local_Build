@@ -1,64 +1,73 @@
-{% extends 'base.html' %} {% block content %} 
+{% extends 'base.html' %}
+{% block content %}
 {% if batch.status == 'QUEUED' or batch.status == 'PROCESSING' %}
-<meta http-equiv="refresh" content="5" />
+<script>
+  window.setTimeout(function () { window.location.reload(); }, 5000);
+</script>
 {% endif %}
-<h2>Import batch #{{ batch.id }} {{logs.count}}</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-1">Import batch #{{ batch.id }}</h2>
+    <p class="text-muted mb-0">{{ batch.insurer }}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Dashboard</a>
+</div>
+
 <div class="card mb-3">
   <div class="card-body">
-    <p><b>Insurer:</b> {{ batch.insurer }}</p>
-    <p><b>File:</b> {{ batch.source_file.name }}</p>
-    <p>
-      <b>Status:</b>
-      <span
-        class="badge {% if batch.status == 'COMPLETED' %}bg-success{% elif batch.status == 'FAILED' or batch.status == 'COMPLETED_ERRORS' %}bg-danger{% else %}bg-warning text-dark{% endif %}"
-        >{{ batch.get_status_display }}</span
-      >
+    <p><strong>Insurer:</strong> {{ batch.insurer }}</p>
+    <p><strong>File:</strong> {{ batch.source_file.name }}</p>
+    <p class="mb-3">
+      <strong>Status:</strong>
+      <span class="badge
+        {% if batch.status == 'COMPLETED' %}bg-success
+        {% elif batch.status == 'COMPLETED_ERRORS' %}bg-warning text-dark
+        {% elif batch.status == 'FAILED' %}bg-danger
+        {% elif batch.status == 'PROCESSING' %}bg-info text-dark
+        {% else %}bg-secondary{% endif %}">
+        {{ batch.get_status_display }}
+      </span>
     </p>
-    <div class="row">
-      <div class="col">Rows: {{ batch.total_rows }}</div>
-      <div class="col">Created: {{ batch.created_count }}</div>
-      <div class="col">Updated: {{ batch.updated_count }}</div>
-      <div class="col">Skipped: {{ batch.skipped_count }}</div>
-      <div class="col">Failed: {{ batch.failed_count }}</div>
+
+    <div class="row g-3">
+      <div class="col-6 col-md"><div class="text-muted small">Rows</div><strong>{{ batch.total_rows }}</strong></div>
+      <div class="col-6 col-md"><div class="text-muted small">Created</div><strong>{{ batch.created_count }}</strong></div>
+      <div class="col-6 col-md"><div class="text-muted small">Updated</div><strong>{{ batch.updated_count }}</strong></div>
+      <div class="col-6 col-md"><div class="text-muted small">Skipped</div><strong>{{ batch.skipped_count }}</strong></div>
+      <div class="col-6 col-md"><div class="text-muted small">Failed</div><strong>{{ batch.failed_count }}</strong></div>
     </div>
+
     {% if batch.status == 'QUEUED' %}
-    <p class="text-muted mt-3">
-      Waiting for the background worker. This page refreshes automatically.
-    </p>
+    <p class="text-muted mt-3 mb-0">Your upload is queued and waiting for the background processor. This page refreshes automatically.</p>
     {% elif batch.status == 'PROCESSING' %}
-    <p class="text-muted mt-3">
-      Your file is being processed. This page refreshes automatically.
-    </p>
-    {% endif %} {% if batch.error_summary %}
-    <pre class="text-danger mt-3">{{ batch.error_summary }}</pre>
+    <p class="text-muted mt-3 mb-0">Your file is being processed. This page refreshes automatically.</p>
+    {% endif %}
+
+    {% if batch.error_summary %}
+    <div class="alert alert-warning mt-3 mb-0"><strong>Processing notes</strong><pre class="mb-0 mt-2 text-wrap">{{ batch.error_summary }}</pre></div>
     {% endif %}
   </div>
 </div>
+
 <div class="card">
-  <div class="card-header">Row logs</div>
-  <table class="table table-sm mb-0">
-    <thead>
-      <tr>
-        <th>Row</th>
-        <th>Status</th>
-        <th>Policy</th>
-        <th>Message</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for l in logs %}
-      <tr>
-        <td>{{ l.source_row }}</td>
-        <td>{{ l.status }}</td>
-        <td>{{ l.policy_no }}</td>
-        <td>{{ l.message }}</td>
-      </tr>
-      {% empty %}
-      <tr>
-        <td colspan="4">No row logs available yet.</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="card-header">Row logs (first 100 rows)</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped mb-0">
+      <thead><tr><th>Source row</th><th>Status</th><th>Policy</th><th>Message</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.source_row }}</td>
+          <td>{{ log.status }}</td>
+          <td>{{ log.policy_no }}</td>
+          <td>{{ log.message }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No row logs available yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

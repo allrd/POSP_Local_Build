@@ -1,39 +1,69 @@
-{% extends 'base.html' %}{% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+{% extends 'base.html' %}
+{% block title %}Dashboard | POSP Policy Manager{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
   <div>
-    <h2>Dashboard</h2>
-    <p class="text-muted mb-0">POSP consolidated policy management</p>
+    <h2 class="mb-1">Dashboard</h2>
+    <p class="text-muted mb-0">POSP policy management</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'new_import' %}"
-    >Upload policy file</a
-  >
+  <a class="btn btn-primary" href="{% url 'new_import' %}">Upload policy file</a>
 </div>
+
 <div class="row g-3 mb-4">
-  <div class="col-md-4">
-    <div class="card card-body">
-      <div class="text-muted">Policies</div>
-      <h2>{{ policy_count }}</h2>
+  <div class="col-lg-4 col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted">Positive-premium policy table</div>
+        <h2 class="my-2">{{ core_policy_record_count }}</h2>
+        <div class="small mb-3">
+          <span class="me-3">Positive: <strong>{{ positive_policy_count }}</strong></span>
+          <span>Missing premium: <strong>{{ core_policy_missing_premium_count }}</strong></span>
+        </div>
+        <p class="small text-muted">Source: <code>core_policy</code>. The table also retains historical missing-premium rows for investigation.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'policy_list' %}">View table</a>
+          <a class="btn btn-success btn-sm" href="{% url 'export_positive_policies' %}">Download Excel</a>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="col-md-4">
-    <div class="card card-body">
-      <div class="text-muted">Import batches</div>
-      <h2>{{ batch_count }}</h2>
+
+  <div class="col-lg-4 col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted">Zero / negative-premium policies</div>
+        <h2 class="my-2">{{ nonpositive_policy_count }}</h2>
+        <div class="small mb-3">
+          <span class="me-3">Zero: <strong>{{ zero_policy_count }}</strong></span>
+          <span>Negative: <strong>{{ negative_policy_count }}</strong></span>
+        </div>
+        <p class="small text-muted">Stored only in <code>core_policy_nonpositive</code>.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'nonpositive_policy_list' %}">View table</a>
+          <a class="btn btn-success btn-sm" href="{% url 'export_nonpositive_policies' %}">Download Excel</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="text-muted">Import batches</div>
+        <h2 class="my-2">{{ batch_count }}</h2>
+        <p class="small text-muted">Uploaded insurer files and processing history.</p>
+        <a class="btn btn-outline-secondary btn-sm" href="#recent-imports">View recent imports</a>
+      </div>
     </div>
   </div>
 </div>
-<div class="card">
+
+<div class="card" id="recent-imports">
   <div class="card-header">Recent imports</div>
   <div class="table-responsive">
-    <table class="table mb-0">
-      <thead>
-        <tr>
-          <th>Batch</th>
-          <th>Insurer</th>
-          <th>Status</th>
-          <th>Created</th>
-          <th>Uploaded</th>
-        </tr>
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>Batch</th><th>Insurer</th><th>Status</th><th>Created</th><th>Uploaded</th></tr>
       </thead>
       <tbody>
         {% for b in batches %}
@@ -45,17 +75,10 @@
           <td>{{ b.created_at }}</td>
         </tr>
         {% empty %}
-        <tr>
-          <td colspan="5">No imports yet.</td>
-        </tr>
+        <tr><td colspan="5" class="text-center text-muted py-4">No imports yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
-<form method="post" action="{% url 'export_master' %}" class="mt-3">
-  {% csrf_token %}<button class="btn btn-outline-success">
-    Generate and download master Excel
-  </button>
-</form>
 {% endblock %}

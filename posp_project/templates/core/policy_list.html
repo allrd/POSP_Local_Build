@@ -1,1 +1,61 @@
-{% extends 'base.html' %}{% block content %}<h2>Consolidated policies</h2><form class="row g-2 mb-3"><div class="col-md-8"><input class="form-control" name="q" value="{{ q }}" placeholder="Search policy, registration or insured name"></div><div class="col"><button class="btn btn-primary">Search</button></div></form><p class="text-muted">{{ count }} matching records</p><div class="table-responsive"><table class="table table-striped bg-white"><thead><tr><th>Insurer</th><th>Policy No</th><th>Registration</th><th>Insured</th><th>Net Premium</th><th>Start</th><th>Expiry</th></tr></thead><tbody>{% for p in policies %}<tr><td>{{ p.insurer }}</td><td>{{ p.policy_no }}</td><td>{{ p.final_registration_no }}</td><td>{{ p.insured_name }}</td><td>{{ p.net_premium }}</td><td>{{ p.policy_start_date }}</td><td>{{ p.policy_expiry_date }}</td></tr>{% empty %}<tr><td colspan="7">No records found.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Positive Policies | POSP Policy Manager{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div>
+    <h2 class="mb-1">Core Policy table</h2>
+    <p class="text-muted mb-0">This page displays only <code>core_policy</code>. It includes {{ missing_premium_count }} historical records with missing Net Premium, retained for investigation.</p>
+  </div>
+  <a class="btn btn-success" href="{% url 'export_positive_policies' %}">Download Core Policy Excel</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6">
+    <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search policy, registration, insured name or insurer">
+  </div>
+  <div class="col-auto"><button class="btn btn-primary">Search</button></div>
+  <div class="col-auto"><a class="btn btn-outline-secondary" href="{% url 'policy_list' %}">Clear</a></div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <span class="text-muted">{{ count }} matching records in core_policy</span>
+  <a class="small" href="{% url 'nonpositive_policy_list' %}">View zero / negative policies instead</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover table-striped mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Premium status</th><th>Insurer</th><th>Policy No</th><th>Registration</th><th>Insured</th>
+          <th class="text-end">Net Premium</th><th>Start</th><th>Expiry</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in policies %}
+        <tr>
+          <td>
+            {% if p.net_premium > 0 %}
+              <span class="badge text-bg-success">Positive</span>
+            {% else %}
+              <span class="badge text-bg-warning">Missing (legacy)</span>
+            {% endif %}
+          </td>
+          <td>{{ p.insurer.name }}</td>
+          <td>{{ p.policy_no }}</td>
+          <td>{{ p.final_registration_no|default:p.vehicle_registration_no }}</td>
+          <td>{{ p.insured_name }}</td>
+          <td class="text-end">{{ p.net_premium }}</td>
+          <td>{{ p.policy_start_date|default:"-" }}</td>
+          <td>{{ p.policy_expiry_date|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No records found in core_policy.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include 'core/pagination.html' %}
+{% endblock %}

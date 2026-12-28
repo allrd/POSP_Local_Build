@@ -1,38 +1,56 @@
-{% extends 'base.html' %}{% block content %}
-<h2>Upload insurer policy file</h2>
-<div class="card">
-  <div class="card-body">
-    <form method="post" enctype="multipart/form-data">
-      {% csrf_token %}
-      <div class="mb-3">
-        <label class="form-label">Insurer</label
-        ><select class="form-select" name="insurer" required>
-          <option value="">Select insurer</option>
-          {% for i in insurers %}
-          <option value="{{ i.id }}">{{ i.name }}</option>
-          {% endfor %}
-        </select>
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h2 class="mb-3">Upload insurer policy file</h2>
+    <div class="card">
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="insurer">Insurer</label>
+            <select class="form-select" id="insurer" name="insurer" required>
+              <option value="">Select insurer</option>
+              {% for insurer in insurers %}
+              <option value="{{ insurer.id }}">{{ insurer.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="source_sheet">Source worksheet (optional)</label>
+            <input
+              class="form-control"
+              id="source_sheet"
+              name="source_sheet"
+              maxlength="120"
+              placeholder="Leave blank to use the first worksheet"
+            />
+            <div class="form-text">For CSV files, leave this field blank.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="source_file">Excel / CSV file</label>
+            <input
+              class="form-control"
+              id="source_file"
+              type="file"
+              name="source_file"
+              accept=".xlsx,.xlsm,.xls,.csv"
+              required
+            />
+            <div class="form-text">Supported formats: XLSX, XLSM, XLS and CSV.</div>
+          </div>
+
+          <button class="btn btn-primary" type="submit">Upload and process</button>
+          <a class="btn btn-outline-secondary ms-2" href="{% url 'dashboard' %}">Cancel</a>
+        </form>
       </div>
-      <div class="mb-3">
-        <label class="form-label">Source worksheet (optional)</label
-        ><input
-          class="form-control"
-          name="source_sheet"
-          placeholder="e.g. policy_data"
-        />
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Excel / CSV file</label
-        ><input
-          class="form-control"
-          type="file"
-          name="source_file"
-          accept=".xlsx,.xlsm,.xls,.csv"
-          required
-        />
-      </div>
-      <button class="btn btn-primary">Create import batch</button>
-    </form>
+    </div>
+    <p class="text-muted small mt-3 mb-0">
+      After upload, the batch is queued and picked up automatically by the background processor.
+      You do not need to run a processing command for each file.
+    </p>
   </div>
 </div>
 {% endblock %}
