@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% block content %}
+<h2>Upload insurer policy file</h2>
+<div class="card">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Insurer</label
+        ><select class="form-select" name="insurer" required>
+          <option value="">Select insurer</option>
+          {% for i in insurers %}
+          <option value="{{ i.id }}">{{ i.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Source worksheet (optional)</label
+        ><input
+          class="form-control"
+          name="source_sheet"
+          placeholder="e.g. policy_data"
+        />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Excel / CSV file</label
+        ><input
+          class="form-control"
+          type="file"
+          name="source_file"
+          accept=".xlsx,.xlsm,.xls,.csv"
+          required
+        />
+      </div>
+      <button class="btn btn-primary">Create import batch</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

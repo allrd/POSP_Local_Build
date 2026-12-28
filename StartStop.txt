@@ -1,0 +1,44 @@
+======================STOP==========================
+cd /Users/rohit/POSP_Local_Build
+
+kill "$(cat .worker.pid)" 2>/dev/null
+kill "$(cat .server.pid)" 2>/dev/null
+
+rm -f .worker.pid .server.pid
+
+echo "POSP application and worker stopped successfully."
+
+======================START==========================
+cd /Users/rohit/POSP_Local_Build
+source .venv/bin/activate
+export PYTHONPATH="$PWD/posp_project"
+
+mkdir -p logs
+
+nohup python manage.py runserver --noreload > logs/server.log 2>&1 &
+echo $! > .server.pid
+
+nohup python manage.py run_import_worker > logs/worker.log 2>&1 &
+echo $! > .worker.pid
+
+==================Recommended setup:=====================
+Recommended setup:
+- Python 3.11
+- Django 5.2
+- Gunicorn
+- Nginx
+- PostgreSQL connection to RDS
+- S3 integration
+- SQS worker running as a systemd service
+
+==================Proposed AWS infrastructure=====================
+3. Proposed AWS infrastructure
+For your current POSP workload, I would start with:
+AWS service	Initial recommendation
+EC2 Web Server	2 vCPU, 4 GB RAM
+EC2 Worker	2 vCPU, 4 GB RAM
+RDS PostgreSQL	2 vCPU, 4 GB RAM
+S3	Standard storage
+SQS	Standard queue
+CloudWatch	Application and worker logs
+IAM	Separate application permissions
