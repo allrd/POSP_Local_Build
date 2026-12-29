@@ -163,21 +163,17 @@ def parse_date(value: Any, epoch=None) -> Optional[date]:
             return None
     raw = str(value).strip()
     formats = (
-    # Year-first date/time
     '%Y-%m-%d %H:%M:%S',
     '%Y-%m-%d %H:%M',
 
-    # Day-first date/time
     '%d/%m/%Y %H:%M:%S',
     '%d/%m/%Y %H:%M',
     '%d-%m-%Y %H:%M:%S',
     '%d-%m-%Y %H:%M',
 
-    # Month-first date/time
     '%m/%d/%Y %H:%M:%S',
     '%m/%d/%Y %H:%M',
 
-    # Existing date-only formats
     '%Y-%m-%d',
     '%d/%m/%Y',
     '%d-%m-%Y',
@@ -188,6 +184,7 @@ def parse_date(value: Any, epoch=None) -> Optional[date]:
     '%B %d, %Y',
     '%d/%m/%y',
     '%d-%b-%Y',
+    '%d-%b-%y',       # NEW: Shriram date format
     '%d.%m.%Y'
 )
     for fmt in formats:
