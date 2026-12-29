@@ -194,3 +194,46 @@ class ImportRowLogAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at",)
     ordering = ("-created_at",)
     list_per_page = 100
+
+
+# =========================================================
+# INSURER MAPPING ADMIN
+# Database table: core_insurermapping
+# =========================================================
+
+@admin.register(InsurerMapping)
+class InsurerMappingAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "insurer",
+        "master_field",
+        "source_field",
+        "calculation_rule",
+        "required",
+        "active",
+    )
+
+    search_fields = (
+        "insurer__name",
+        "master_field",
+        "source_field",
+    )
+
+    list_filter = (
+        "insurer",
+        "calculation_rule",
+        "required",
+        "active",
+    )
+
+    list_editable = (
+        "source_field",
+        "calculation_rule",
+        "required",
+        "active",
+    )
+
+    list_select_related = ("insurer",)
+    ordering = ("insurer__name", "master_field")
+    list_per_page = 50

@@ -163,10 +163,33 @@ def parse_date(value: Any, epoch=None) -> Optional[date]:
             return None
     raw = str(value).strip()
     formats = (
-        '%Y-%m-%d', '%Y-%m-%d %H:%M:%S', '%d/%m/%Y', '%d-%m-%Y',
-        '%m/%d/%Y', '%d %b %Y', '%d %B %Y', '%b %d, %Y', '%B %d, %Y',
-        '%d/%m/%y', '%d-%b-%Y', '%d.%m.%Y'
-    )
+    # Year-first date/time
+    '%Y-%m-%d %H:%M:%S',
+    '%Y-%m-%d %H:%M',
+
+    # Day-first date/time
+    '%d/%m/%Y %H:%M:%S',
+    '%d/%m/%Y %H:%M',
+    '%d-%m-%Y %H:%M:%S',
+    '%d-%m-%Y %H:%M',
+
+    # Month-first date/time
+    '%m/%d/%Y %H:%M:%S',
+    '%m/%d/%Y %H:%M',
+
+    # Existing date-only formats
+    '%Y-%m-%d',
+    '%d/%m/%Y',
+    '%d-%m-%Y',
+    '%m/%d/%Y',
+    '%d %b %Y',
+    '%d %B %Y',
+    '%b %d, %Y',
+    '%B %d, %Y',
+    '%d/%m/%y',
+    '%d-%b-%Y',
+    '%d.%m.%Y'
+)
     for fmt in formats:
         try:
             return datetime.strptime(raw, fmt).date()

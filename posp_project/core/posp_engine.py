@@ -379,60 +379,65 @@ def _load_database_mapping(insurer):
         'required_fields': required_fields,
     }
 
-
 def _apply_database_calculation_rules(
     record,
     calculation_rules,
     source_record=None,
     field_mapping=None,
 ):
-    """Apply database-configured calculations using the selected source columns."""
-    source_record = source_record or {}
-    field_mapping = field_mapping or {}
+    """Apply calculations configured in InsurerMapping."""
 
-    def raw_mapped_value(target_norm, canonical_field):
-        source_header = field_mapping.get(target_norm)
-        if source_header is not None:
-            return source_record.get(source_header)
-        return record.get(canonical_field)
+    def raw_mapped_value(target_norm, record_field):
+        source_header = (field_mapping or {}).get(target_norm)
+
+        if source_header and source_record is not None:
+            raw_value = source_record.get(source_header)
+        else:
+            raw_value = record.get(record_field)
+
+        value = legacy.to_decimal(raw_value)
+
+        # Missing or unparseable values are treated as zero.
+        return Decimal("0") if value is None else value
 
     for item in calculation_rules:
-        rule = item['rule']
+        rule = item["rule"]
 
-        if rule == 'RELIANCE_NET':
-            # Use original source precision for the calculation. build_record()
-            # rounds the canonical premium fields for storage, but the existing
-            # Reliance formula calculates from source values before rounding.
-            od = legacy.to_decimal(
-                raw_mapped_value('odpremium', 'OD_Premium')
-            )
-            tp = legacy.to_decimal(
-                raw_mapped_value('tppremium', 'TP_Premium')
-            )
-            addon = legacy.to_decimal(
-                raw_mapped_value('addonpremium', 'Addon_Premium')
+        if rule == "RELIANCE_NET":
+
+            od = raw_mapped_value(
+                "odpremium", "OD_Premium"
             )
 
-            if od is not None and tp is not None and addon is not None:
-                net_premium = od + tp - addon
-                record['Net_Premium'] = legacy.rounded(net_premium)
-                # The existing importer derives GST and Gross Premium at 18%
-                # after calculating Reliance Net Premium.
-                record['GST'] = legacy.rounded(net_premium * Decimal('0.18'))
-                record['Gross Premium'] = legacy.rounded(
-                    net_premium + (net_premium * Decimal('0.18'))
-                )
-            else:
-                record['Net_Premium'] = None
-                record['GST'] = None
-                record['Gross Premium'] = None
+            tp = raw_mapped_value(
+                "tppremium", "TP_Premium"
+            )
 
-        elif rule == 'HDFC_ADDON':
-            od = legacy.to_decimal(record.get('OD_Premium'))
-            tp = legacy.to_decimal(record.get('TP_Premium'))
+            addon = raw_mapped_value(
+                "addonpremium", "Addon_Premium"
+            )
 
-            # Retain the existing HDFC behaviour: missing inputs yield zero.
-            record['Addon_Premium'] = (
+            # Reliance Net Premium = OD + TP - Addon
+            net_premium = od + tp - addon
+
+            record["Net_Premium"] = legacy.rounded(net_premium)
+
+            # GST at 18%
+            record["GST"] = legacy.rounded(
+                net_premium * Decimal("0.18")
+            )
+
+            # Gross Premium
+            record["Gross Premium"] = legacy.rounded(
+                net_premium * Decimal("1.18")
+            )
+
+        elif rule == "HDFC_ADDON":
+
+            od = legacy.to_decimal(record.get("OD_Premium"))
+            tp = legacy.to_decimal(record.get("TP_Premium"))
+
+            record["Addon_Premium"] = (
                 legacy.rounded(od - tp)
                 if od is not None and tp is not None
                 else 0

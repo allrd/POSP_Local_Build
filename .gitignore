@@ -16,3 +16,6 @@ __pycache__/
 logs/
 *.log
 EOF
+
+# Uploaded POSP source files
+/media/imports/
